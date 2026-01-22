@@ -1,0 +1,14 @@
+{
+  "extends": "./tsconfig.json",
+  "compilerOptions": {
+    "baseUrl": "./",
+    "paths": {
+      "~/*": ["src/*"],
+      "~/modules/*": ["src/modules/*"],
+      "~/shared/*": ["src/shared/*"],
+      "~/config/*": ["src/config/*"],
+      "~/common/*": ["src/common/*"]
+    }
+  },
+  "include": ["test/**/*.ts", "src/**/*.ts"]
+}

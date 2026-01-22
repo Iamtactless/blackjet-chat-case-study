@@ -1,0 +1,1135 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Chat File Upload Test - Public, User & Admin</title>
+    <script src="https://cdn.socket.io/4.5.4/socket.io.min.js"></script>
+    <style>
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+      }
+
+      body {
+        font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+        background: #f5f6fb;
+        color: #0f172a;
+        min-height: 100vh;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 32px 20px;
+      }
+
+      .container {
+        width: min(720px, 100%);
+        background: #ffffff;
+        border: 1px solid #e2e8f0;
+        border-radius: 18px;
+        box-shadow: 0 24px 48px -32px rgba(15, 23, 42, 0.3);
+        padding: 36px;
+        display: flex;
+        flex-direction: column;
+        gap: 24px;
+      }
+
+      .header {
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+      }
+
+      h1 {
+        font-size: 26px;
+        font-weight: 600;
+        letter-spacing: -0.02em;
+        color: #0f172a;
+      }
+
+      .subtitle {
+        font-size: 14px;
+        color: #64748b;
+        line-height: 1.6;
+      }
+
+      .section {
+        background: #ffffff;
+        border: 1px solid #e5e9f4;
+        border-radius: 14px;
+        padding: 20px 24px;
+        display: flex;
+        flex-direction: column;
+        gap: 18px;
+      }
+
+      .section-title {
+        font-size: 15px;
+        font-weight: 600;
+        letter-spacing: 0.04em;
+        text-transform: uppercase;
+        color: #475569;
+      }
+
+      .section-subtitle {
+        font-size: 13px;
+        color: #94a3b8;
+      }
+
+      .form-grid {
+        display: grid;
+        gap: 16px;
+      }
+
+      .form-grid.two-column {
+        grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      }
+
+      .form-group label {
+        display: block;
+        margin-bottom: 6px;
+        font-size: 12px;
+        font-weight: 600;
+        letter-spacing: 0.04em;
+        text-transform: uppercase;
+        color: #64748b;
+      }
+
+      input[type='text'],
+      input[type='file'] {
+        width: 100%;
+        padding: 11px 12px;
+        border: 1px solid #d4dae6;
+        border-radius: 10px;
+        font-size: 14px;
+        color: #0f172a;
+        background: #f8fafc;
+        transition: border-color 0.2s ease, box-shadow 0.2s ease;
+      }
+
+      input[type='text']:focus,
+      input[type='file']:focus {
+        outline: none;
+        border-color: #2563eb;
+        box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.12);
+      }
+
+      input[type='file'] {
+        cursor: pointer;
+      }
+
+      .button-group {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 12px;
+      }
+
+      button {
+        padding: 12px 18px;
+        border-radius: 10px;
+        border: 1px solid transparent;
+        background: #111827;
+        color: #f8fafc;
+        font-size: 14px;
+        font-weight: 500;
+        cursor: pointer;
+        transition: transform 0.15s ease, box-shadow 0.15s ease, background 0.15s ease;
+      }
+
+      button:hover:not(:disabled) {
+        background: #0b1220;
+        box-shadow: 0 12px 20px -12px rgba(15, 23, 42, 0.45);
+        transform: translateY(-1px);
+      }
+
+      button:disabled {
+        background: #e2e8f0;
+        color: #94a3b8;
+        cursor: not-allowed;
+        box-shadow: none;
+        border-color: #e2e8f0;
+      }
+
+      button.secondary {
+        background: #2563eb;
+      }
+
+      button.secondary:hover:not(:disabled) {
+        background: #1d4ed8;
+        box-shadow: 0 12px 24px -14px rgba(37, 99, 235, 0.6);
+      }
+
+      button.danger {
+        background: #ef4444;
+      }
+
+      button.danger:hover:not(:disabled) {
+        background: #dc2626;
+        box-shadow: 0 12px 24px -14px rgba(239, 68, 68, 0.5);
+      }
+
+      .connection-status {
+        align-self: flex-start;
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        padding: 6px 12px;
+        border-radius: 999px;
+        border: 1px solid #e2e8f0;
+        background: #f8fafc;
+        color: #475569;
+        font-size: 13px;
+        font-weight: 500;
+      }
+
+      .connection-status::before {
+        content: '';
+        width: 8px;
+        height: 8px;
+        border-radius: 50%;
+        background: #cbd5f5;
+      }
+
+      .connection-status.connected {
+        background: #ecfdf5;
+        border-color: #bbf7d0;
+        color: #166534;
+      }
+
+      .connection-status.connected::before {
+        background: #22c55e;
+      }
+
+      .connection-status.disconnected {
+        background: #fef2f2;
+        border-color: #fecaca;
+        color: #b91c1c;
+      }
+
+      .connection-status.disconnected::before {
+        background: #ef4444;
+      }
+
+      .connection-status.connecting {
+        background: #fff7ed;
+        border-color: #fed7aa;
+        color: #c2410c;
+      }
+
+      .connection-status.connecting::before {
+        background: #f97316;
+      }
+
+      .connection-type-badge {
+        display: inline-flex;
+        padding: 4px 10px;
+        border-radius: 6px;
+        font-size: 11px;
+        font-weight: 600;
+        text-transform: uppercase;
+        letter-spacing: 0.04em;
+        margin-left: 8px;
+      }
+
+      .connection-type-badge.user {
+        background: #dbeafe;
+        color: #1d4ed8;
+      }
+
+      .connection-type-badge.admin {
+        background: #fef3c7;
+        color: #92400e;
+      }
+
+      .connection-type-badge.public {
+        background: #f3e8ff;
+        color: #7c3aed;
+      }
+
+      .status {
+        display: none;
+        padding: 14px 18px;
+        border-radius: 12px;
+        border: 1px solid transparent;
+        font-size: 14px;
+        line-height: 1.5;
+      }
+
+      .status.info {
+        display: block;
+        background: #eff6ff;
+        border-color: #bfdbfe;
+        color: #1d4ed8;
+      }
+
+      .status.success {
+        display: block;
+        background: #ecfdf3;
+        border-color: #bbf7d0;
+        color: #15803d;
+      }
+
+      .status.error {
+        display: block;
+        background: #fef2f2;
+        border-color: #fecaca;
+        color: #b91c1c;
+      }
+
+      .status.warning {
+        display: block;
+        background: #fff7ed;
+        border-color: #fed7aa;
+        color: #c2410c;
+      }
+
+      .status:empty {
+        display: none !important;
+      }
+
+      .file-types {
+        background: #f8fafc;
+        border: 1px solid #e2e8f0;
+        border-radius: 12px;
+        padding: 16px 18px;
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+      }
+
+      .file-types-title {
+        font-size: 12px;
+        font-weight: 600;
+        letter-spacing: 0.04em;
+        text-transform: uppercase;
+        color: #64748b;
+      }
+
+      .file-types ul {
+        list-style: none;
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+      }
+
+      .file-types li {
+        padding: 6px 12px;
+        border-radius: 999px;
+        border: 1px solid #e2e8f0;
+        background: #ffffff;
+        font-size: 12px;
+        color: #475569;
+      }
+
+      .progress-container {
+        display: none;
+        width: 100%;
+      }
+
+      .progress-bar {
+        width: 100%;
+        height: 16px;
+        background: #f1f5f9;
+        border-radius: 999px;
+        overflow: hidden;
+        position: relative;
+      }
+
+      .progress-fill {
+        height: 100%;
+        background: linear-gradient(90deg, #2563eb 0%, #38bdf8 100%);
+        transition: width 0.3s ease;
+        border-radius: 999px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 11px;
+        font-weight: 600;
+        color: #f8fafc;
+      }
+
+      .file-info {
+        gap: 12px;
+      }
+
+      .file-info h3 {
+        font-size: 14px;
+        font-weight: 600;
+        color: #1e293b;
+      }
+
+      .file-info p {
+        font-size: 13px;
+        color: #475569;
+        line-height: 1.6;
+      }
+
+      .file-info a {
+        color: #2563eb;
+      }
+
+      .log-container {
+        gap: 12px;
+        background: #f8fafc;
+        border: 1px solid #e2e8f0;
+        border-radius: 12px;
+      }
+
+      .log-stream {
+        max-height: 220px;
+        overflow-y: auto;
+        font-family: 'JetBrains Mono', 'SFMono-Regular', ui-monospace, SFMono-Regular, Menlo, Monaco,
+          Consolas, 'Liberation Mono', 'Courier New', monospace;
+        font-size: 12px;
+        color: #1f2937;
+        line-height: 1.5;
+      }
+
+      .log-entry {
+        padding: 4px 0;
+      }
+
+      .log-entry.success {
+        color: #16a34a;
+      }
+
+      .log-entry.error {
+        color: #dc2626;
+      }
+
+      .log-entry.info {
+        color: #2563eb;
+      }
+
+      .hidden {
+        display: none !important;
+      }
+
+      @media (max-width: 640px) {
+        .container {
+          padding: 28px 22px;
+        }
+
+        .section {
+          padding: 18px;
+        }
+
+        .button-group {
+          flex-direction: column;
+        }
+
+        button {
+          width: 100%;
+        }
+      }
+    </style>
+  </head>
+
+  <body>
+    <div class="container">
+      <div class="header">
+        <h1>Chat Upload Sandbox - Public, User & Admin</h1>
+        <p class="subtitle">
+          Test file uploads for public, user, and admin connections with chunked streaming, then
+          send messages with attachmentIds.
+        </p>
+      </div>
+
+      <div id="connectionStatus" class="connection-status disconnected">Disconnected</div>
+
+      <div class="section">
+        <div class="section-title">Connection</div>
+        <p class="section-subtitle">
+          Public connections don't require JWT tokens. User/Admin connections require valid
+          authentication.
+        </p>
+        <div class="form-grid two-column">
+          <div class="form-group">
+            <label for="connectionType">Connection Type</label>
+            <select
+              id="connectionType"
+              style="
+                width: 100%;
+                padding: 11px 12px;
+                border: 1px solid #d4dae6;
+                border-radius: 10px;
+                font-size: 14px;
+                color: #0f172a;
+                background: #f8fafc;
+              "
+            >
+              <option value="public">Public Connection</option>
+              <option value="user">User Connection</option>
+              <option value="admin">Admin Connection</option>
+            </select>
+          </div>
+          <div id="tokenFormGroup" class="form-group">
+            <label for="token">JWT Token</label>
+            <input type="text" id="token" placeholder="Paste your JWT token" />
+          </div>
+        </div>
+        <div class="form-grid two-column">
+          <div class="form-group">
+            <label for="sessionId">Session ID (required for both)</label>
+            <input type="text" id="sessionId" placeholder="Enter session ID" />
+          </div>
+          <div class="form-group">
+            <label for="serverUrl">Server URL (optional)</label>
+            <input
+              type="text"
+              id="serverUrl"
+              placeholder="http://localhost:6311"
+              value="http://localhost:6311"
+            />
+          </div>
+        </div>
+        <div class="button-group">
+          <button id="connectBtn" onclick="connectToServer()">Connect</button>
+          <button id="disconnectBtn" onclick="disconnectFromServer()" class="danger" disabled>
+            Disconnect
+          </button>
+        </div>
+      </div>
+
+      <div id="status" class="status info"></div>
+
+      <div id="uploadSection" class="section hidden">
+        <div>
+          <div class="section-title">Upload a file</div>
+          <p class="section-subtitle">
+            Supported files are streamed in base64 chunks before completion.
+          </p>
+        </div>
+        <div class="form-group">
+          <label for="fileInput">Select file</label>
+          <input
+            type="file"
+            id="fileInput"
+            accept=".pdf,.png,.jpg,.jpeg,.webp,.mp4,.mov,.webm,.mp3,.wav"
+          />
+        </div>
+        <div class="button-group">
+          <button id="uploadBtn" onclick="uploadFile()" class="secondary">Upload file</button>
+        </div>
+        <div class="file-types">
+          <span class="file-types-title">Supported formats</span>
+          <ul>
+            <li>PDF · 25MB</li>
+            <li>PNG · 25MB</li>
+            <li>JPG/JPEG · 25MB</li>
+            <li>WebP · 25MB</li>
+            <li>MP4 · 100MB</li>
+            <li>MOV · 100MB</li>
+            <li>WebM · 100MB</li>
+            <li>MP3 · 50MB</li>
+            <li>WAV · 50MB</li>
+          </ul>
+        </div>
+        <div id="progressContainer" class="progress-container">
+          <div class="progress-bar">
+            <div id="progressFill" class="progress-fill" style="width: 0%">0%</div>
+          </div>
+        </div>
+      </div>
+
+      <div id="fileInfo" class="section file-info hidden">
+        <h3>Upload result</h3>
+        <p id="fileDetails"></p>
+      </div>
+
+      <div id="sendMessageSection" class="section hidden">
+        <div>
+          <div class="section-title">Send Message with Attachment</div>
+          <p class="section-subtitle">
+            Send a message with the uploaded file using the new attachmentIds format.
+          </p>
+        </div>
+        <div class="form-group">
+          <label for="messageContent">Message Content</label>
+          <input
+            type="text"
+            id="messageContent"
+            placeholder="Enter your message"
+            value="Here's the file you requested"
+          />
+          <p class="section-subtitle">
+            Send a message with the uploaded file using the new attachmentIds format.
+          </p>
+        </div>
+        <div class="button-group">
+          <button id="sendMessageBtn" onclick="sendMessageWithAttachment()" class="secondary">
+            Send Message with Attachment
+          </button>
+        </div>
+      </div>
+
+      <div id="logContainer" class="section log-container hidden">
+        <div class="section-title">Console log</div>
+        <div id="logs" class="log-stream"></div>
+      </div>
+    </div>
+
+    <script>
+      let socket = null;
+      let currentSessionId = null;
+      let isConnected = false;
+      const CHUNK_SIZE = 64 * 1024; // 64KB chunks
+      const CHAT_PUBLIC_IDENTIFIER_KEY = 'chat_public_identifier'; // LocalStorage key for public users
+
+      // File type configurations
+      const FILE_CONFIGS = {
+        '.pdf': { mimeType: 'application/pdf', maxSize: 25 },
+        '.png': { mimeType: 'image/png', maxSize: 25 },
+        '.jpg': { mimeType: 'image/jpeg', maxSize: 25 },
+        '.jpeg': { mimeType: 'image/jpeg', maxSize: 25 },
+        '.webp': { mimeType: 'image/webp', maxSize: 25 },
+        '.mp4': { mimeType: 'video/mp4', maxSize: 25 },
+        '.mov': { mimeType: 'video/quicktime', maxSize: 25 },
+        '.webm': { mimeType: 'video/webm', maxSize: 25 },
+        '.mp3': { mimeType: 'audio/mpeg', maxSize: 25 },
+        '.wav': { mimeType: 'audio/wav', maxSize: 25 },
+      };
+
+      function updateConnectionStatus(status) {
+        const statusEl = document.getElementById('connectionStatus');
+        const connectionType = document.getElementById('connectionType')?.value || 'user';
+
+        statusEl.className = 'connection-status ' + status;
+
+        let statusText = '';
+        switch (status) {
+          case 'connected':
+            statusText = 'Connected';
+            // Add connection type badge when connected
+            statusEl.innerHTML =
+              statusText +
+              `<span class="connection-type-badge ${connectionType}">${connectionType}</span>`;
+            return;
+          case 'connecting':
+            statusText = 'Connecting…';
+            break;
+          case 'disconnected':
+          default:
+            statusText = 'Disconnected';
+        }
+        statusEl.textContent = statusText;
+      }
+
+      function addLog(message, type = 'info') {
+        const logsEl = document.getElementById('logs');
+        const logContainer = document.getElementById('logContainer');
+        logContainer.classList.remove('hidden');
+
+        const entry = document.createElement('div');
+        entry.className = `log-entry ${type}`;
+        const timestamp = new Date().toLocaleTimeString();
+        entry.textContent = `[${timestamp}] ${message}`;
+        logsEl.appendChild(entry);
+
+        // Auto-scroll to bottom
+        logContainer.scrollTop = logContainer.scrollHeight;
+      }
+
+      function showStatus(message, type = 'info') {
+        const statusEl = document.getElementById('status');
+        statusEl.className = `status ${type}`;
+        statusEl.textContent = message;
+      }
+
+      // Generate unique identifier for public users
+      function generatePublicIdentifier() {
+        // let identifier = localStorage.getItem(CHAT_PUBLIC_IDENTIFIER_KEY);
+        // if (!identifier) {
+        //   // Use crypto.randomUUID() if available, otherwise fallback
+        //   identifier =
+        //     typeof crypto !== 'undefined' && crypto.randomUUID
+        //       ? crypto.randomUUID()
+        //       : `${Date.now()}_${Math.random().toString(36).substr(2, 9)}`;
+        //   localStorage.setItem(CHAT_PUBLIC_IDENTIFIER_KEY, identifier);
+        // }
+
+        const identifier = '0199c065-2023-748d-b9ad-52396a03a94b';
+        return identifier;
+      }
+
+      function connectToServer() {
+        const token = document.getElementById('token').value.trim();
+        const connectionType = document.getElementById('connectionType').value;
+        const serverUrl =
+          document.getElementById('serverUrl').value.trim() || 'http://localhost:6311';
+        const sessionId = document.getElementById('sessionId').value.trim();
+
+        // Validate JWT token for non-public connections
+        if (connectionType !== 'public' && !token) {
+          showStatus('Please enter your JWT token first!', 'error');
+          return;
+        }
+
+        if (!sessionId) {
+          showStatus('Please enter a Session ID!', 'error');
+          return;
+        }
+
+        updateConnectionStatus('connecting');
+
+        // Determine namespace based on connection type
+        const namespace = connectionType === 'admin' ? '/chat/admin' : '/chat/user';
+        const connectionUrl = `${serverUrl}${namespace}`;
+
+        addLog(
+          `Attempting to connect as ${connectionType.toUpperCase()} to ${connectionUrl}...`,
+          'info',
+        );
+
+        // Prepare authentication based on connection type
+        let authConfig = {};
+        if (connectionType === 'public') {
+          authConfig = {
+            public: true,
+            identifier: generatePublicIdentifier(),
+          };
+        } else {
+          authConfig = {
+            token: token,
+          };
+        }
+
+        // Connect to Socket.IO server with appropriate namespace
+        socket = io(connectionUrl, {
+          auth: authConfig,
+          path: '/chat/socket.io',
+          transports: ['websocket'],
+        });
+
+        socket.on('connect', () => {
+          isConnected = true;
+          updateConnectionStatus('connected');
+          const connType = document.getElementById('connectionType').value.toUpperCase();
+          addLog(`Connected successfully as ${connType}!`, 'success');
+          showStatus(`Connected as ${connType}! Initializing session...`, 'success');
+
+          // Enable/disable buttons
+          document.getElementById('connectBtn').disabled = true;
+          document.getElementById('disconnectBtn').disabled = false;
+          document.getElementById('token').disabled = true;
+          document.getElementById('connectionType').disabled = true;
+
+          // Initialize session based on connection type
+          const currentConnectionType = document.getElementById('connectionType').value;
+          if (currentConnectionType === 'admin') {
+            initializeAdminSession();
+          } else if (currentConnectionType === 'public') {
+            initializePublicChat();
+          } else {
+            initializeChat();
+          }
+        });
+
+        socket.on('disconnect', () => {
+          isConnected = false;
+          updateConnectionStatus('disconnected');
+          addLog('Disconnected from server', 'error');
+          showStatus('Disconnected from server', 'error');
+
+          // Reset UI
+          document.getElementById('connectBtn').disabled = false;
+          document.getElementById('disconnectBtn').disabled = true;
+          document.getElementById('token').disabled = false;
+          document.getElementById('connectionType').disabled = false;
+          document.getElementById('uploadSection').classList.add('hidden');
+        });
+
+        socket.on('connect_error', error => {
+          updateConnectionStatus('disconnected');
+          addLog(`Connection error: ${error.message}`, 'error');
+          showStatus(`Failed to connect: ${error.message}`, 'error');
+        });
+
+        // File upload event listeners
+        socket.on('file_upload_progress', data => {
+          addLog(`Upload progress: ${data.progress}%`, 'info');
+          updateProgress(data.progress);
+
+          if (data.status === 'failed') {
+            showStatus(`Upload failed: ${data.error}`, 'error');
+            hideProgress();
+          }
+        });
+
+        socket.on('file_upload_completed', data => {
+          addLog('File upload completed!', 'success');
+          showStatus('File uploaded successfully!', 'success');
+          hideProgress();
+
+          // Store s3FileId for sending message
+          window.lastUploadedS3FileId = data.attachment.s3FileId;
+
+          // Display file info
+          const fileInfoEl = document.getElementById('fileInfo');
+          const fileDetailsEl = document.getElementById('fileDetails');
+          fileInfoEl.classList.remove('hidden');
+          fileDetailsEl.innerHTML = `
+                    <strong>File:</strong> ${data.attachment.fileName}<br>
+                    <strong>Size:</strong> ${formatFileSize(data.attachment.fileSize)}<br>
+                    <strong>Type:</strong> ${data.attachment.mimeType}<br>
+                    <strong>S3 File ID:</strong> ${data.attachment.s3FileId}<br>
+                    <strong>URL:</strong> <a href="${
+                      data.attachment.signedUrl
+                    }" target="_blank">View File</a>
+                `;
+
+          // Enable send message section
+          document.getElementById('sendMessageSection').classList.remove('hidden');
+        });
+
+        socket.on('error', error => {
+          addLog(`Socket error: ${JSON.stringify(error)}`, 'error');
+          showStatus(`Error: ${JSON.stringify(error)}`, 'error');
+        });
+
+        // Listen for message_sent event
+        socket.on('message_sent', data => {
+          addLog(`Message sent successfully! Message ID: ${data.messageId}`, 'success');
+          showStatus('Message with attachment sent successfully!', 'success');
+        });
+
+        // Listen for new_message event (broadcast)
+        socket.on('new_message', data => {
+          addLog(`New message received: ${data.content}`, 'info');
+          if (data.attachments && data.attachments.length > 0) {
+            addLog(`Message has ${data.attachments.length} attachment(s)`, 'info');
+          }
+        });
+      }
+
+      function disconnectFromServer() {
+        if (socket) {
+          socket.disconnect();
+          socket = null;
+          currentSessionId = null;
+        }
+      }
+
+      function initializeChat() {
+        const sessionIdInput = document.getElementById('sessionId').value.trim();
+
+        addLog('Initializing user chat session...', 'info');
+
+        socket.emit(
+          'initialize_chat',
+          {
+            sessionId: sessionIdInput || undefined,
+          },
+          response => {
+            currentSessionId = response?.session?.id || response?.sessionId || sessionIdInput;
+            addLog('User chat session initialized successfully!', 'success');
+            if (currentSessionId) {
+              addLog(`Session ID: ${currentSessionId}`, 'info');
+            }
+            showStatus('User session ready! You can now upload files.', 'success');
+            document.getElementById('uploadSection').classList.remove('hidden');
+          },
+        );
+      }
+
+      function initializePublicChat() {
+        const sessionIdInput = document.getElementById('sessionId').value.trim();
+        const publicIdentifier = generatePublicIdentifier();
+
+        addLog('Initializing public chat session...', 'info');
+        addLog(`Public identifier: ${publicIdentifier}`, 'info');
+
+        socket.emit(
+          'initialize_chat_public',
+          {
+            sessionId: sessionIdInput || undefined,
+          },
+          response => {
+            currentSessionId = response?.session?.id || response?.sessionId || sessionIdInput;
+            addLog('Public chat session initialized successfully!', 'success');
+            if (currentSessionId) {
+              addLog(`Session ID: ${currentSessionId}`, 'info');
+            }
+            showStatus('Public session ready! You can now upload files.', 'success');
+            document.getElementById('uploadSection').classList.remove('hidden');
+          },
+        );
+      }
+
+      function initializeAdminSession() {
+        const sessionIdInput = document.getElementById('sessionId').value.trim();
+
+        addLog('Initializing admin session...', 'info');
+
+        // Admin needs to emit admin_init first
+        socket.emit('admin_init', {}, response => {
+          if (response?.success) {
+            addLog('Admin initialized successfully!', 'success');
+            addLog(`Admin ID: ${response.adminId}`, 'info');
+
+            currentSessionId = sessionIdInput;
+            addLog(`Joined session: ${currentSessionId}`, 'success');
+            showStatus('Admin session ready! You can now upload files.', 'success');
+            document.getElementById('uploadSection').classList.remove('hidden');
+
+            // Now join the session
+            // socket.emit(
+            //   'join_session',
+            //   {
+            //     sessionId: sessionIdInput,
+            //   },
+            //   joinResponse => {
+            //     if (joinResponse?.success) {
+            //       currentSessionId = sessionIdInput;
+            //       addLog(`Joined session: ${currentSessionId}`, 'success');
+            //       showStatus('Admin session ready! You can now upload files.', 'success');
+            //       document.getElementById('uploadSection').classList.remove('hidden');
+            //     } else {
+            //       addLog('Failed to join session', 'error');
+            //       showStatus('Failed to join session', 'error');
+            //     }
+            //   },
+            // );
+          } else {
+            addLog('Failed to initialize admin', 'error');
+            showStatus('Failed to initialize admin connection', 'error');
+          }
+        });
+      }
+
+      async function uploadFile() {
+        const fileInput = document.getElementById('fileInput');
+        const file = fileInput.files[0];
+
+        if (!file) {
+          showStatus('Please select a file first!', 'error');
+          return;
+        }
+
+        if (!isConnected || !currentSessionId) {
+          showStatus('Not connected to server or session not initialized!', 'error');
+          return;
+        }
+
+        // Validate file type
+        const fileExtension = '.' + file.name.split('.').pop().toLowerCase();
+        const fileConfig = FILE_CONFIGS[fileExtension];
+
+        if (!fileConfig) {
+          showStatus(`File type ${fileExtension} is not supported!`, 'error');
+          return;
+        }
+
+        // Validate file size
+        const maxSizeBytes = fileConfig.maxSize * 1024 * 1024;
+        if (file.size > maxSizeBytes) {
+          showStatus(`File size exceeds ${fileConfig.maxSize}MB limit!`, 'error');
+          return;
+        }
+
+        addLog(`Starting upload: ${file.name} (${formatFileSize(file.size)})`, 'info');
+        showStatus('Uploading file...', 'info');
+        showProgress();
+
+        const uploadId = `upload-${Date.now()}`;
+        const totalChunks = Math.ceil(file.size / CHUNK_SIZE);
+
+        try {
+          // Read and send file in chunks with proper acknowledgment
+          for (let i = 0; i < totalChunks; i++) {
+            const start = i * CHUNK_SIZE;
+            const end = Math.min(start + CHUNK_SIZE, file.size);
+            const chunk = file.slice(start, end);
+
+            const base64Chunk = await fileToBase64(chunk);
+
+            addLog(`Sending chunk ${i + 1}/${totalChunks}`, 'info');
+
+            // Send chunk and wait for acknowledgment
+            await new Promise((resolve, reject) => {
+              const timeout = setTimeout(() => {
+                reject(new Error(`Chunk ${i} upload timeout`));
+              }, 10000); // 10 second timeout per chunk
+
+              socket.emit(
+                'upload_file_chunk',
+                {
+                  sessionId: currentSessionId,
+                  fileName: file.name,
+                  fileSize: file.size,
+                  mimeType: fileConfig.mimeType,
+                  chunk: base64Chunk,
+                  chunkIndex: i,
+                  totalChunks: totalChunks,
+                  uploadId: uploadId,
+                },
+                response => {
+                  clearTimeout(timeout);
+                  if (response && response.success) {
+                    addLog(`Chunk ${i + 1}/${totalChunks} acknowledged`, 'success');
+                    resolve();
+                  } else if (response && response.error) {
+                    reject(new Error(response.error));
+                  } else {
+                    // No explicit error, but also no success flag
+                    // Still resolve to continue
+                    resolve();
+                  }
+                },
+              );
+            }).catch(error => {
+              addLog(`Error uploading chunk ${i + 1}: ${error.message}`, 'error');
+              throw error;
+            });
+
+            // Small delay between chunks to avoid overwhelming the server
+            await new Promise(resolve => setTimeout(resolve, 10));
+          }
+
+          // After all chunks are sent, complete the upload
+          addLog('All chunks sent, completing upload...', 'info');
+          socket.emit(
+            'complete_file_upload',
+            {
+              sessionId: currentSessionId,
+              uploadId: uploadId,
+            },
+            response => {
+              if (response && response.success) {
+                addLog('Upload completed successfully!', 'success');
+                showStatus('File uploaded successfully!', 'success');
+              } else if (response && response.error) {
+                addLog(`Upload completion failed: ${response.error}`, 'error');
+                showStatus(`Upload failed: ${response.error}`, 'error');
+              }
+            },
+          );
+        } catch (error) {
+          addLog(`Upload failed: ${error.message}`, 'error');
+          showStatus(`Upload failed: ${error.message}`, 'error');
+          updateProgress(0);
+        }
+      }
+
+      function fileToBase64(blob) {
+        return new Promise((resolve, reject) => {
+          const reader = new FileReader();
+          reader.onloadend = () => {
+            const base64 = reader.result.split(',')[1];
+            resolve(base64);
+          };
+          reader.onerror = reject;
+          reader.readAsDataURL(blob);
+        });
+      }
+
+      function formatFileSize(bytes) {
+        if (bytes === 0) return '0 Bytes';
+        const k = 1024;
+        const sizes = ['Bytes', 'KB', 'MB', 'GB'];
+        const i = Math.floor(Math.log(bytes) / Math.log(k));
+        return Math.round((bytes / Math.pow(k, i)) * 100) / 100 + ' ' + sizes[i];
+      }
+
+      function showProgress() {
+        document.getElementById('progressContainer').style.display = 'block';
+      }
+
+      function hideProgress() {
+        setTimeout(() => {
+          document.getElementById('progressContainer').style.display = 'none';
+          updateProgress(0);
+        }, 2000);
+      }
+
+      function updateProgress(percent) {
+        const progressFill = document.getElementById('progressFill');
+        progressFill.style.width = percent + '%';
+        progressFill.textContent = percent + '%';
+      }
+
+      function sendMessageWithAttachment() {
+        if (!isConnected || !currentSessionId) {
+          showStatus('Not connected to server or session not initialized!', 'error');
+          return;
+        }
+
+        if (!window.lastUploadedS3FileId) {
+          showStatus('No file has been uploaded yet!', 'error');
+          return;
+        }
+
+        const messageContent = document.getElementById('messageContent').value.trim();
+        if (!messageContent) {
+          showStatus('Please enter a message!', 'error');
+          return;
+        }
+
+        addLog('Sending message with attachment...', 'info');
+        showStatus('Sending message...', 'info');
+
+        // Send message using new attachmentIds format
+        socket.emit(
+          'send_message',
+          {
+            sessionId: currentSessionId,
+            content: messageContent,
+            attachmentIds: [window.lastUploadedS3FileId], // New format: array of s3FileIds
+          },
+          response => {
+            if (response && response.success !== false) {
+              addLog('Message sent successfully!', 'success');
+              showStatus('Message with attachment sent!', 'success');
+
+              // Clear the message input and reset
+              document.getElementById('messageContent').value = "Here's the file you requested";
+              window.lastUploadedS3FileId = null;
+              document.getElementById('sendMessageSection').classList.add('hidden');
+              document.getElementById('fileInfo').classList.add('hidden');
+            } else {
+              addLog(`Failed to send message: ${response?.error || 'Unknown error'}`, 'error');
+              showStatus(`Failed to send message: ${response?.error || 'Unknown error'}`, 'error');
+            }
+          },
+        );
+      }
+
+      // Handle connection type change
+      function handleConnectionTypeChange() {
+        const connectionType = document.getElementById('connectionType').value;
+        const tokenFormGroup = document.getElementById('tokenFormGroup');
+        const tokenInput = document.getElementById('token');
+
+        if (connectionType === 'public') {
+          // Hide token field for public connections
+          tokenFormGroup.style.display = 'none';
+          tokenInput.value = ''; // Clear any existing token
+        } else {
+          // Show token field for user/admin connections
+          tokenFormGroup.style.display = 'block';
+        }
+      }
+
+      // Initialize on page load
+      document.addEventListener('DOMContentLoaded', () => {
+        addLog('Page loaded. Ready to connect.', 'info');
+
+        // Add event listener for connection type changes
+        document
+          .getElementById('connectionType')
+          .addEventListener('change', handleConnectionTypeChange);
+
+        // Initialize UI state based on default connection type
+        handleConnectionTypeChange();
+
+        // Allow Enter key to connect
+        document.getElementById('token').addEventListener('keypress', e => {
+          if (e.key === 'Enter' && !isConnected) {
+            connectToServer();
+          }
+        });
+      });
+    </script>
+  </body>
+</html>

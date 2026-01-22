@@ -1,0 +1,8 @@
+# Builds
+dist
+
+# Migrations
+src/migrations
+
+# Docs
+*.md

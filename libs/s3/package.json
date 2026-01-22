@@ -1,0 +1,47 @@
+{
+  "name": "@blackjet/s3",
+  "version": "1.0.0",
+  "description": "S3 file management SDK for Blackjet applications",
+  "author": "Blackjet",
+  "license": "ISC",
+  "main": "dist/index.js",
+  "module": "dist/index.mjs",
+  "types": "dist/index.d.ts",
+  "files": [
+    "dist"
+  ],
+  "scripts": {
+    "build": "rimraf dist && tsup",
+    "dev": "rimraf dist && tsup --watch",
+    "lint": "eslint --fix --ext .ts src",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "test": "vitest run",
+    "test:watch": "vitest --watch",
+    "test:coverage": "vitest run --coverage",
+    "check-types": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@aws-sdk/client-s3": "^3.894.0",
+    "@aws-sdk/credential-providers": "^3.894.0",
+    "@aws-sdk/s3-request-presigner": "^3.894.0",
+    "@blackjet/database": "workspace:*",
+    "@blackjet/logger": "workspace:*",
+    "@blackjet/uuid": "workspace:*",
+    "drizzle-orm": "^0.44.2",
+    "zod": "^3.24.4"
+  },
+  "devDependencies": {
+    "@smithy/types": "^4.5.0",
+    "@types/node": "^22.5.4",
+    "@vitest/coverage-v8": "^2.0.5",
+    "rimraf": "^6.0.1",
+    "tsup": "^8.2.4",
+    "typescript": "^5.5.4",
+    "vitest": "^2.0.5"
+  },
+  "peerDependencies": {
+    "@blackjet/database": "*",
+    "@blackjet/logger": "*"
+  }
+}

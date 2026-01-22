@@ -1,0 +1,89 @@
+{
+  "name": "@blackjet/error-handler",
+  "version": "1.0.0",
+  "description": "Comprehensive Sentry error handling library for NestJS and ExpressJS",
+  "main": "dist/index.js",
+  "types": "dist/index.d.ts",
+  "scripts": {
+    "build": "rimraf dist && tsup",
+    "test": "vitest run",
+    "test:watch": "vitest watch",
+    "test:coverage": "vitest run --coverage",
+    "lint": "eslint . --ext .ts",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "check-types": "tsc --noEmit",
+    "clean": "rm -rf dist"
+  },
+  "keywords": [
+    "sentry",
+    "error-handler",
+    "nestjs",
+    "express",
+    "monitoring",
+    "blackjet"
+  ],
+  "author": "BlackJet",
+  "license": "MIT",
+  "dependencies": {
+    "@blackjet/common": "workspace:*",
+    "@blackjet/logger": "workspace:*",
+    "@sentry/node": "^9.13.0",
+    "@sentry/nestjs": "^8.45.0",
+    "@sentry/types": "^8.45.0",
+    "lodash": "^4.17.21"
+  },
+  "devDependencies": {
+    "@nestjs/common": "^11.0.0",
+    "@nestjs/core": "^11.0.0",
+    "@nestjs/platform-express": "^11.0.0",
+    "@nestjs/testing": "^11.0.0",
+    "@nestjs/websockets": "^11.0.0",
+    "@types/express": "5.0.0",
+    "@types/lodash": "^4.14.195",
+    "@types/node": "^20.0.0",
+    "@vitest/coverage-v8": "^1.0.0",
+    "express": "^4.18.2",
+    "reflect-metadata": "^0.2.2",
+    "rxjs": "^7.8.1",
+    "socket.io": "^4.5.0",
+    "tsup": "^8.4.0",
+    "typescript": "^5.0.0",
+    "vitest": "^1.0.0"
+  },
+  "peerDependencies": {
+    "@nestjs/common": "^11.0.0",
+    "@nestjs/core": "^11.0.0",
+    "@nestjs/websockets": "^11.0.0",
+    "express": "^4.18.0",
+    "nestjs-zod": "^3.0.0",
+    "socket.io": "^4.5.0"
+  },
+  "peerDependenciesMeta": {
+    "@nestjs/common": {
+      "optional": true
+    },
+    "@nestjs/core": {
+      "optional": true
+    },
+    "@nestjs/websockets": {
+      "optional": true
+    },
+    "express": {
+      "optional": true
+    },
+    "nestjs-zod": {
+      "optional": true
+    },
+    "socket.io": {
+      "optional": true
+    }
+  },
+  "files": [
+    "dist",
+    "README.md"
+  ],
+  "engines": {
+    "node": ">=18.0.0"
+  }
+}

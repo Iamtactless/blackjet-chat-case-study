@@ -1,0 +1,2 @@
+ALTER TABLE "message_read_receipts" ADD COLUMN "public_user_identifier" varchar;--> statement-breakpoint
+ALTER TABLE "message_read_receipts" ADD CONSTRAINT "uk_message_read_receipts_message_public" UNIQUE("message_id","public_user_identifier");

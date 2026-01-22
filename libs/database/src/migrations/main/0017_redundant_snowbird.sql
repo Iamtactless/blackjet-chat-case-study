@@ -1,0 +1,2 @@
+ALTER TABLE "user_memberships" ADD COLUMN "user_logged_information_id" uuid NOT NULL;--> statement-breakpoint
+ALTER TABLE "user_memberships" ADD CONSTRAINT "user_memberships_user_logged_information_id_user_logged_information_id_fk" FOREIGN KEY ("user_logged_information_id") REFERENCES "public"."user_logged_information"("id") ON DELETE no action ON UPDATE no action;

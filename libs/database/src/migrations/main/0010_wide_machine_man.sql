@@ -1,0 +1,1 @@
+ALTER TABLE "transaction_approvals" ALTER COLUMN "id" DROP DEFAULT;

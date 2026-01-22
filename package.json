@@ -1,0 +1,28 @@
+{
+  "name": "chat-api-assignment",
+  "version": "1.0.0",
+  "description": "BlackJet Chat API - Interview Assignment",
+  "private": true,
+  "scripts": {
+    "build:libs": "pnpm --filter @blackjet/uuid build && pnpm --filter @blackjet/logger build && pnpm --filter @blackjet/database build && pnpm --filter @blackjet/s3 build && pnpm --filter @blackjet/common build && pnpm --filter @blackjet/error-handler build && pnpm --filter @blackjet/auth build && pnpm --filter @blackjet/push-notification build && pnpm --filter @blackjet/swagger build",
+    "dev": "pnpm --filter chat-api dev",
+    "build": "pnpm run build:libs && pnpm --filter chat-api build",
+    "start": "pnpm --filter chat-api start:prod",
+    "test": "pnpm --filter chat-api test",
+    "test:cov": "pnpm --filter chat-api test:cov",
+    "lint": "pnpm --filter chat-api lint",
+    "format": "pnpm --filter chat-api format",
+    "format:check": "pnpm --filter chat-api format:check",
+    "check-types": "pnpm run build:libs && pnpm --filter chat-api check-types",
+    "postinstall": "pnpm run build:libs"
+  },
+  "devDependencies": {
+    "rimraf": "^6.0.1",
+    "tsup": "^8.4.0",
+    "typescript": "~5.7.3"
+  },
+  "packageManager": "pnpm@10.22.0",
+  "engines": {
+    "node": ">=20.0.0"
+  }
+}

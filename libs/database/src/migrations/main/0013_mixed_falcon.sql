@@ -1,0 +1,2 @@
+ALTER TABLE "role_feature_access" ADD COLUMN "created_at" timestamp with time zone DEFAULT now();--> statement-breakpoint
+ALTER TABLE "role_feature_access" ADD COLUMN "modified_at" timestamp with time zone DEFAULT now();

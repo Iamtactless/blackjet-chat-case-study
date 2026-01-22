@@ -1,0 +1,1287 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Chat Push Notifications Test - Firebase Cloud Messaging</title>
+
+    <!-- Socket.IO Client -->
+    <script src="https://cdn.socket.io/4.5.4/socket.io.min.js"></script>
+
+    <style>
+        :root {
+            --surface: #ffffff;
+            --surface-muted: #f9fafb;
+            --surface-subtle: #eef1f5;
+            --stroke: #e5e7eb;
+            --stroke-strong: #d1d5db;
+            --text-primary: #111827;
+            --text-secondary: #4b5563;
+            --text-muted: #6b7280;
+            --accent: #2563eb;
+            --accent-soft: rgba(37, 99, 235, 0.08);
+            --success: #059669;
+            --warning: #d97706;
+            --danger: #dc2626;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+            background: linear-gradient(180deg, #f8fafc 0%, #eef2f7 100%);
+            color: var(--text-primary);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 32px;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 1080px;
+            background: var(--surface);
+            border-radius: 20px;
+            border: 1px solid rgba(17, 24, 39, 0.04);
+            box-shadow:
+                0 20px 40px -32px rgba(15, 23, 42, 0.4),
+                0 6px 20px -18px rgba(15, 23, 42, 0.4);
+            padding: 36px;
+            display: grid;
+            gap: 28px;
+        }
+
+        .header {
+            text-align: center;
+            display: grid;
+            gap: 12px;
+        }
+
+        h1 {
+            font-size: 30px;
+            font-weight: 600;
+            color: var(--text-primary);
+            letter-spacing: -0.01em;
+        }
+
+        .subtitle {
+            font-size: 15px;
+            color: var(--text-muted);
+            line-height: 1.5;
+        }
+
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+            gap: 24px;
+        }
+
+        .section {
+            background: var(--surface-muted);
+            border: 1px solid rgba(17, 24, 39, 0.05);
+            border-radius: 18px;
+            padding: 24px;
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+        }
+
+        .section-title {
+            font-size: 17px;
+            font-weight: 600;
+            color: var(--text-primary);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .section-title::before {
+            content: '';
+            width: 8px;
+            height: 20px;
+            border-radius: 999px;
+            background: var(--accent);
+        }
+
+        .form-group {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        label {
+            font-size: 12px;
+            font-weight: 600;
+            color: var(--text-secondary);
+            text-transform: uppercase;
+            letter-spacing: 0.08em;
+        }
+
+        input[type="text"],
+        input[type="password"],
+        select,
+        textarea {
+            padding: 12px 14px;
+            border: 1px solid var(--stroke);
+            border-radius: 12px;
+            font-size: 14px;
+            background: var(--surface);
+            color: var(--text-primary);
+            transition: border-color 0.2s ease, box-shadow 0.2s ease;
+        }
+
+        input[type="text"]:focus,
+        input[type="password"]:focus,
+        select:focus,
+        textarea:focus {
+            outline: none;
+            border-color: var(--accent);
+            box-shadow: 0 0 0 3px var(--accent-soft);
+        }
+
+        textarea {
+            resize: vertical;
+            min-height: 96px;
+            line-height: 1.5;
+            font-family: inherit;
+        }
+
+        button {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            padding: 11px 18px;
+            border-radius: 999px;
+            font-size: 13px;
+            font-weight: 600;
+            letter-spacing: 0.04em;
+            text-transform: uppercase;
+            border: 1px solid transparent;
+            background: transparent;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .btn-primary {
+            background: var(--accent);
+            color: white;
+            box-shadow: 0 12px 24px -18px var(--accent);
+        }
+
+        .btn-primary:hover:not(:disabled) {
+            filter: brightness(0.95);
+            box-shadow: 0 16px 32px -20px rgba(37, 99, 235, 0.45);
+        }
+
+        .btn-secondary {
+            border-color: var(--stroke);
+            color: var(--text-secondary);
+            background: var(--surface);
+        }
+
+        .btn-secondary:hover:not(:disabled) {
+            border-color: var(--stroke-strong);
+            color: var(--text-primary);
+        }
+
+        .btn-success {
+            background: var(--success);
+            color: white;
+            box-shadow: 0 12px 24px -18px rgba(5, 150, 105, 0.6);
+        }
+
+        .btn-danger {
+            background: var(--danger);
+            color: white;
+            box-shadow: 0 12px 24px -18px rgba(220, 38, 38, 0.45);
+        }
+
+        button:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+            box-shadow: none;
+        }
+
+        .status {
+            padding: 14px 16px;
+            border-radius: 12px;
+            font-size: 13px;
+            background: var(--surface-muted);
+            border: 1px solid transparent;
+            display: none;
+            animation: slideIn 0.25s ease;
+        }
+
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateY(-6px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .status.info {
+            border-color: rgba(37, 99, 235, 0.18);
+            color: var(--accent);
+            background: rgba(37, 99, 235, 0.08);
+            display: block;
+        }
+
+        .status.success {
+            border-color: rgba(5, 150, 105, 0.18);
+            color: var(--success);
+            background: rgba(5, 150, 105, 0.08);
+            display: block;
+        }
+
+        .status.error {
+            border-color: rgba(220, 38, 38, 0.18);
+            color: var(--danger);
+            background: rgba(220, 38, 38, 0.08);
+            display: block;
+        }
+
+        .status.warning {
+            border-color: rgba(217, 119, 6, 0.18);
+            color: var(--warning);
+            background: rgba(217, 119, 6, 0.12);
+            display: block;
+        }
+
+        .status:empty {
+            display: none !important;
+        }
+
+        .connection-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 8px 14px;
+            border-radius: 999px;
+            font-size: 12px;
+            font-weight: 600;
+            letter-spacing: 0.05em;
+            line-height: 1;
+            border: 1px solid transparent;
+            background: var(--surface);
+        }
+
+        .connection-badge::before {
+            content: '';
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+        }
+
+        .connection-badge.connected {
+            color: var(--success);
+            border-color: rgba(5, 150, 105, 0.2);
+            background: rgba(5, 150, 105, 0.08);
+        }
+
+        .connection-badge.connected::before {
+            background: var(--success);
+        }
+
+        .connection-badge.disconnected {
+            color: var(--text-secondary);
+            border-color: var(--stroke);
+            background: var(--surface);
+        }
+
+        .connection-badge.disconnected::before {
+            background: var(--stroke-strong);
+        }
+
+        .connection-badge.connecting {
+            color: var(--accent);
+            border-color: rgba(37, 99, 235, 0.2);
+            background: rgba(37, 99, 235, 0.08);
+        }
+
+        .connection-badge.connecting::before {
+            background: var(--accent);
+        }
+
+        .token-display {
+            background: var(--surface);
+            border: 1px solid var(--stroke);
+            border-radius: 12px;
+            padding: 16px;
+            font-family: 'Monaco', 'Consolas', monospace;
+            font-size: 12px;
+            color: var(--text-secondary);
+            word-break: break-all;
+            max-height: 120px;
+            overflow-y: auto;
+        }
+
+        .notification-log {
+            background: var(--surface);
+            border: 1px solid rgba(17, 24, 39, 0.05);
+            border-radius: 14px;
+            padding: 18px;
+            font-family: 'Monaco', 'Consolas', monospace;
+            font-size: 12px;
+            color: var(--text-secondary);
+            max-height: 280px;
+            overflow-y: auto;
+        }
+
+        .log-entry {
+            padding: 6px 0;
+            border-bottom: 1px solid rgba(107, 114, 128, 0.12);
+        }
+
+        .log-entry:last-child {
+            border-bottom: none;
+        }
+
+        .log-entry.success {
+            color: var(--success);
+        }
+
+        .log-entry.error {
+            color: var(--danger);
+        }
+
+        .log-entry.info {
+            color: var(--accent);
+        }
+
+        .log-entry.warning {
+            color: var(--warning);
+        }
+
+        .permission-status {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 14px;
+            background: var(--surface);
+            border-radius: 14px;
+            border: 1px solid rgba(17, 24, 39, 0.06);
+            font-size: 14px;
+            color: var(--text-secondary);
+        }
+
+        .permission-icon {
+            width: 18px;
+            height: 18px;
+        }
+
+        .hidden {
+            display: none !important;
+        }
+
+        .button-group {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .firebase-config-note {
+            background: rgba(217, 119, 6, 0.08);
+            border: 1px solid rgba(217, 119, 6, 0.2);
+            border-radius: 16px;
+            padding: 18px;
+            display: grid;
+            gap: 10px;
+        }
+
+        .firebase-config-note h3 {
+            color: var(--warning);
+            font-size: 14px;
+            font-weight: 600;
+        }
+
+        .firebase-config-note p {
+            color: #b45309;
+            font-size: 13px;
+            line-height: 1.6;
+        }
+
+        .firebase-config-note code {
+            background: rgba(255, 255, 255, 0.7);
+            padding: 2px 6px;
+            border-radius: 4px;
+            font-family: 'Monaco', 'Consolas', monospace;
+            font-size: 12px;
+        }
+
+        @media (max-width: 860px) {
+            body {
+                padding: 24px;
+            }
+
+            .container {
+                padding: 28px;
+            }
+
+            .grid {
+                grid-template-columns: 1fr;
+            }
+
+            h1 {
+                font-size: 26px;
+            }
+        }
+
+        @media (max-width: 560px) {
+            body {
+                padding: 18px;
+            }
+
+            .container {
+                padding: 22px;
+                border-radius: 16px;
+            }
+
+            .button-group {
+                width: 100%;
+            }
+
+            .button-group button {
+                flex: 1;
+            }
+        }
+    </style>
+
+    <!-- Debug Utilities -->
+    <script src="push-notification-debug.js"></script>
+</head>
+
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🔔 Push Notifications Test Suite</h1>
+            <p class="subtitle">Test Firebase Cloud Messaging push notifications for the chat application</p>
+        </div>
+
+        <!-- Firebase Configuration Note -->
+        <div class="firebase-config-note">
+            <h3>⚠️ Firebase Configuration Required</h3>
+            <p>
+                To test push notifications, you need to:
+                <br>1. Add your Firebase configuration in the <code>firebaseConfig</code> object below
+                <br>2. Deploy the <code>firebase-messaging-sw.js</code> service worker file to your server
+                <br>3. Ensure your Firebase project has Cloud Messaging enabled
+                <br>4. For <strong>Users</strong>: Token is stored in
+                <code>user_logged_information.firebase_device_token</code>
+                <br>5. For <strong>Admins</strong>: Token is stored in
+                <code>admin_chat_status.firebaseDeviceToken</code>
+            </p>
+        </div>
+
+        <div class="grid">
+            <!-- Connection Section -->
+            <div class="section">
+                <h2 class="section-title">Connection Setup</h2>
+
+                <div class="form-group">
+                    <label for="serverUrl">Server URL</label>
+                    <input type="text" id="serverUrl" value="http://localhost:6312" placeholder="http://localhost:6312">
+                </div>
+
+                <div class="form-group">
+                    <label for="connectionType">Connection Type</label>
+                    <select id="connectionType">
+                        <option value="user">User Connection</option>
+                        <option value="admin">Admin Connection</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label for="token">JWT Token</label>
+                    <input type="password" id="token" placeholder="Paste your JWT token">
+                </div>
+
+                <div class="form-group">
+                    <label for="sessionId">Session ID</label>
+                    <input type="text" id="sessionId" placeholder="Enter session ID (required)">
+                </div>
+
+                <div class="button-group">
+                    <button id="connectBtn" class="btn-primary" onclick="connectToServer()">
+                        Connect
+                    </button>
+                    <button id="disconnectBtn" class="btn-danger" onclick="disconnectFromServer()" disabled>
+                        Disconnect
+                    </button>
+                </div>
+
+                <div id="connectionStatus" class="connection-badge disconnected">
+                    Disconnected
+                </div>
+            </div>
+
+            <!-- Firebase Section -->
+            <div class="section">
+                <h2 class="section-title">Firebase Notifications</h2>
+
+                <div class="permission-status">
+                    <span class="permission-icon">🔔</span>
+                    <span id="permissionStatus">Permission not requested</span>
+                </div>
+
+                <div class="button-group">
+                    <button id="requestPermissionBtn" class="btn-primary" onclick="requestNotificationPermission()">
+                        Request Permission
+                    </button>
+                    <button id="getFCMTokenBtn" class="btn-secondary" onclick="getFCMToken()" disabled>
+                        Get FCM Token
+                    </button>
+                </div>
+
+                <div class="form-group">
+                    <label>FCM Registration Token</label>
+                    <div id="fcmToken" class="token-display">
+                        No token available. Request permission first.
+                    </div>
+                </div>
+
+                <div class="status info" style="display: none;" id="tokenNote">
+                    <!-- Dynamic note based on connection type -->
+                </div>
+
+                <div class="button-group" id="tokenActions" style="display: none;">
+                    <button id="updateTokenBtn" class="btn-success" onclick="updateTokenInDatabase()">
+                        Update Token in Database
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Message Section -->
+        <div class="section" id="messageSection" style="display: none;">
+            <h2 class="section-title">Send Test Message</h2>
+
+            <div class="form-group">
+                <label for="messageContent">Message Content</label>
+                <textarea id="messageContent"
+                    placeholder="Type your message here...">Hello! This is a test message for push notifications.</textarea>
+            </div>
+
+            <div class="button-group">
+                <button class="btn-success" onclick="sendMessage()">
+                    Send Message
+                </button>
+                <button class="btn-secondary" onclick="sendMultipleMessages()">
+                    Send 5 Test Messages
+                </button>
+            </div>
+
+            <div class="status warning" style="display: none;" id="messageTip">
+                <!-- Dynamic tip based on connection type -->
+            </div>
+        </div>
+
+        <!-- Debug Section -->
+        <div class="section">
+            <h2 class="section-title">Debug Diagnostics</h2>
+
+            <div class="button-group">
+                <button class="btn-secondary" onclick="runDiagnostic()">
+                    🩺 Run Diagnostic
+                </button>
+                <button class="btn-secondary" onclick="exportDebugLogs()">
+                    📋 Export Logs
+                </button>
+                <button class="btn-secondary" onclick="showDiagnosticReport()">
+                    📊 Show Report
+                </button>
+            </div>
+
+            <div id="diagnosticResult" class="status" style="display: none;"></div>
+        </div>
+
+        <!-- Notification Log -->
+        <div class="section">
+            <h2 class="section-title">Notification Log</h2>
+            <div id="notificationLog" class="notification-log">
+                <div class="log-entry info">Waiting for initialization...</div>
+            </div>
+            <button class="btn-secondary" onclick="clearLog()" style="margin-top: 12px;">
+                Clear Log
+            </button>
+        </div>
+
+        <!-- Status Messages -->
+        <div id="statusMessage" class="status" style="display: none;"></div>
+    </div>
+
+    <!-- Firebase SDK -->
+    <script type="module">
+        // Import Firebase SDK
+        import { initializeApp } from 'https://www.gstatic.com/firebasejs/10.7.0/firebase-app.js';
+        import { getMessaging, getToken, onMessage } from 'https://www.gstatic.com/firebasejs/10.7.0/firebase-messaging.js';
+
+        // =====================================
+        // Firebase configuration (matching service worker)
+        // =====================================
+        // Project: blackjet-dev
+        // const firebaseConfig = {
+        //     apiKey: "AIzaSyAiok2q_71b1ezT3h5hXxJ6J5LpUJ6Vx3I",
+        //     authDomain: "blackjet-dev.firebaseapp.com",
+        //     projectId: "blackjet-dev",
+        //     storageBucket: "blackjet-dev.firebasestorage.app",
+        //     messagingSenderId: "665386464356",
+        //     appId: "1:665386464356:web:52ba0efd7118b49e989b71",
+        //     measurementId: "G-370R7WQ0YF"
+        // };
+        // Project: BLACKJET
+        const firebaseConfig = {
+            apiKey: 'AIzaSyC8_WE5OHQ122fMEHHcdtEeLZ9PiJFaQ5Y',
+            authDomain: 'black-jet-25c58.firebaseapp.com',
+            projectId: 'black-jet-25c58',
+            storageBucket: 'black-jet-25c58.firebasestorage.app',
+            messagingSenderId: '236234872636',
+            appId: '1:236234872636:web:814cdf92426748cba3f039',
+            measurementId: 'G-HT0KL1SM8L',
+        };
+
+        // Initialize Firebase
+        let app;
+        let messaging
+
+        try {
+            app = initializeApp(firebaseConfig);
+            messaging = getMessaging(app);
+
+            // Set global variables for compatibility with debug utilities
+            window.fcmMessaging = messaging;
+
+            // Create global firebase object for debug utility compatibility
+            window.firebase = {
+                app: app,
+                apps: [app], // Array of initialized apps
+                options: firebaseConfig
+            };
+
+            addLog('Firebase initialized successfully', 'success');
+        } catch (error) {
+            addLog(`Firebase initialization failed: ${error.message}`, 'error');
+            showStatus('Firebase initialization failed. Please check your configuration.', 'error');
+        }
+
+        // Make functions available globally
+        window.requestNotificationPermission = async function () {
+            try {
+                const permission = await Notification.requestPermission();
+                updatePermissionStatus(permission);
+
+                if (permission === 'granted') {
+                    addLog('Notification permission granted', 'success');
+                    showStatus('Notification permission granted! You can now get the FCM token.', 'success');
+                    document.getElementById('getFCMTokenBtn').disabled = false;
+                } else {
+                    addLog(`Notification permission ${permission}`, 'warning');
+                    showStatus(`Notification permission ${permission}`, 'warning');
+                }
+            } catch (error) {
+                addLog(`Permission request failed: ${error.message}`, 'error');
+                showStatus('Failed to request notification permission', 'error');
+            }
+        };
+
+        window.getFCMToken = async function () {
+            if (!window.fcmMessaging) {
+                showStatus('Firebase not initialized. Please check your configuration.', 'error');
+                return;
+            }
+
+            try {
+                // Get registration token
+                // IMPORTANT: Replace with your VAPID key from Firebase Console > Project Settings > Cloud Messaging > Web Push certificates
+                const currentToken = await getToken(window.fcmMessaging, {
+                    // Project: blackjet-dev
+                    // vapidKey: 'BKlg4pb-KTDDMu3fSH9BxQ1IYwdgc6XAKjjqoAm007hSs6Yebc0R0FgIlCUyifnwtYJtXjmsPQdxrY7NiZ61bhI' // Get from Firebase Console > Project Settings > Cloud Messaging > Web Push certificates
+                    // Project: BLACKJET
+                    vapidKey: 'BGly4vUEN7K-UYTVAnV6Lr-w_hm6rLiu6sC0hcbjtJNKcbBVle28oGC-xqTAEd1DKT6j7VqR0s1VVmt6w5_OQ-I'
+                });
+
+                if (currentToken) {
+                    document.getElementById('fcmToken').textContent = currentToken;
+
+                    // Show appropriate note based on connection type
+                    const connectionType = document.getElementById('connectionType').value;
+                    const tokenNote = document.getElementById('tokenNote');
+                    if (connectionType === 'admin') {
+                        tokenNote.innerHTML = `ℹ️ This token will be stored in <code>admin_chat_status.firebaseDeviceToken</code>`;
+                    } else {
+                        tokenNote.innerHTML = `ℹ️ Copy this token and update it in <code>user_logged_information.firebase_device_token</code>`;
+                    }
+                    tokenNote.style.display = 'block';
+
+                    // Show update button for admins (they can auto-update their token)
+                    if (connectionType === 'admin' && isConnected) {
+                        document.getElementById('tokenActions').style.display = 'block';
+                    }
+
+                    addLog('FCM token retrieved successfully', 'success');
+                    addLog(`Token: ${currentToken.substring(0, 50)}...`, 'info');
+                    showStatus('FCM token retrieved! ' + (connectionType === 'admin' ? 'Click "Update Token" to save it.' : 'Copy it to update in the database.'), 'success');
+
+                    // Store token locally for reference
+                    window.currentFCMToken = currentToken;
+                } else {
+                    addLog('No registration token available', 'warning');
+                    showStatus('No registration token available. Request permission first.', 'warning');
+                }
+            } catch (error) {
+                addLog(`Failed to get FCM token: ${error.message}`, 'error');
+                showStatus(`Failed to get FCM token: ${error.message}`, 'error');
+            }
+        };
+
+        // Listen for foreground messages
+        if (window.fcmMessaging) {
+            onMessage(window.fcmMessaging, (payload) => {
+                console.log('Message received: ', payload);
+                addLog('📨 Push notification received!', 'success');
+                addLog(`Title: ${payload.notification?.title || 'No title'}`, 'info');
+                addLog(`Body: ${payload.notification?.body || 'No body'}`, 'info');
+
+                if (payload.data) {
+                    addLog(`Data: ${JSON.stringify(payload.data)}`, 'info');
+
+                    // Show sender type information
+                    if (payload.data.senderType) {
+                        const senderType = payload.data.senderType === 'admin' ? 'Admin' : 'User';
+                        addLog(`Sender Type: ${senderType}`, 'info');
+                    }
+                }
+
+                // Determine connection type to show appropriate message
+                const connectionType = document.getElementById('connectionType').value;
+                if (connectionType === 'admin') {
+                    addLog('✅ Admin received push notification from user!', 'success');
+                } else {
+                    addLog('✅ User received push notification from admin!', 'success');
+                }
+
+                // Show browser notification for foreground messages
+                if (Notification.permission === 'granted') {
+                    const notification = new Notification(
+                        payload.notification?.title || 'New Message',
+                        {
+                            body: payload.notification?.body || 'You have a new message',
+                            icon: '/icon-192x192.png',
+                            badge: '/badge-72x72.png',
+                            data: payload.data
+                        }
+                    );
+
+                    notification.onclick = function (event) {
+                        event.preventDefault();
+                        addLog('Notification clicked', 'info');
+                        window.focus();
+                        notification.close();
+                    };
+                }
+
+                showStatus('Push notification received!', 'success');
+            });
+        }
+
+        // Check initial permission status and register service worker
+        window.addEventListener('load', () => {
+            updatePermissionStatus(Notification.permission);
+            if (Notification.permission === 'granted') {
+                document.getElementById('getFCMTokenBtn').disabled = false;
+            }
+
+            // Register service worker for Firebase messaging
+            registerServiceWorker();
+        });
+
+        // Register service worker for Firebase messaging
+        async function registerServiceWorker() {
+            try {
+                if ('serviceWorker' in navigator) {
+                    const registration = await navigator.serviceWorker.register('/firebase-messaging-sw.js');
+                    console.log('Service Worker registered with scope:', registration.scope);
+                    addLog('Service Worker registered successfully', 'success');
+                } else {
+                    addLog('Service Worker not supported in this browser', 'warning');
+                    showStatus('Service Worker not supported. Push notifications may not work.', 'warning');
+                }
+            } catch (error) {
+                console.error('Service Worker registration failed:', error);
+                addLog(`Service Worker registration failed: ${error.message}`, 'error');
+                showStatus('Service Worker registration failed. Push notifications may not work.', 'error');
+            }
+        }
+    </script>
+
+    <script>
+        // Global variables
+        let socket = null;
+        let currentSessionId = null;
+        let isConnected = false;
+
+        function updatePermissionStatus(permission) {
+            const statusEl = document.getElementById('permissionStatus');
+            switch (permission) {
+                case 'granted':
+                    statusEl.textContent = '✅ Permission granted';
+                    statusEl.style.color = '#065f46';
+                    break;
+                case 'denied':
+                    statusEl.textContent = '❌ Permission denied';
+                    statusEl.style.color = '#991b1b';
+                    break;
+                default:
+                    statusEl.textContent = '⏳ Permission not requested';
+                    statusEl.style.color = '#92400e';
+            }
+        }
+
+        function showStatus(message, type = 'info') {
+            const statusEl = document.getElementById('statusMessage');
+            statusEl.className = `status ${type}`;
+            statusEl.textContent = message;
+            statusEl.style.display = 'block';
+
+            // Auto-hide after 5 seconds
+            setTimeout(() => {
+                statusEl.style.display = 'none';
+            }, 5000);
+        }
+
+        function addLog(message, type = 'info') {
+            const logEl = document.getElementById('notificationLog');
+            const entry = document.createElement('div');
+            entry.className = `log-entry ${type}`;
+            const timestamp = new Date().toLocaleTimeString();
+            entry.textContent = `[${timestamp}] ${message}`;
+            logEl.appendChild(entry);
+            logEl.scrollTop = logEl.scrollHeight;
+        }
+
+        function clearLog() {
+            const logEl = document.getElementById('notificationLog');
+            logEl.innerHTML = '<div class="log-entry info">Log cleared</div>';
+        }
+
+        function updateConnectionStatus(status) {
+            const statusEl = document.getElementById('connectionStatus');
+            statusEl.className = `connection-badge ${status}`;
+
+            switch (status) {
+                case 'connected':
+                    statusEl.textContent = `Connected as ${document.getElementById('connectionType').value.toUpperCase()}`;
+                    break;
+                case 'connecting':
+                    statusEl.textContent = 'Connecting...';
+                    break;
+                default:
+                    statusEl.textContent = 'Disconnected';
+            }
+        }
+
+        function connectToServer() {
+            const token = document.getElementById('token').value.trim();
+            const connectionType = document.getElementById('connectionType').value;
+            const serverUrl = document.getElementById('serverUrl').value.trim() || 'http://localhost:6312';
+            const sessionId = document.getElementById('sessionId').value.trim();
+
+            if (!token) {
+                showStatus('Please enter your JWT token', 'error');
+                return;
+            }
+
+            if (!sessionId) {
+                showStatus('Please enter a session ID', 'error');
+                return;
+            }
+
+            updateConnectionStatus('connecting');
+            addLog(`Connecting as ${connectionType.toUpperCase()} to ${serverUrl}...`, 'info');
+
+            // Determine namespace based on connection type
+            const namespace = connectionType === 'admin' ? '/chat/admin' : '/chat/user';
+            const connectionUrl = `${serverUrl}${namespace}`;
+
+            // Connect to Socket.IO server
+            socket = io(connectionUrl, {
+                auth: {
+                    token: token
+                },
+                path: '/chat/socket.io',
+                transports: ['websocket']
+            });
+
+            socket.on('connect', () => {
+                isConnected = true;
+                updateConnectionStatus('connected');
+                addLog(`Connected successfully as ${connectionType.toUpperCase()}!`, 'success');
+                showStatus(`Connected as ${connectionType.toUpperCase()}!`, 'success');
+
+                // Update UI
+                document.getElementById('connectBtn').disabled = true;
+                document.getElementById('disconnectBtn').disabled = false;
+                document.getElementById('token').disabled = true;
+                document.getElementById('connectionType').disabled = true;
+                document.getElementById('sessionId').disabled = true;
+
+                // Show message section based on connection type
+                document.getElementById('messageSection').style.display = 'block';
+
+                // Show appropriate tips
+                const messageTip = document.getElementById('messageTip');
+                if (connectionType === 'admin') {
+                    messageTip.innerHTML = '💡 When you send a message, the user (if they have a valid FCM token) will receive a push notification.';
+                    messageTip.style.display = 'block';
+                } else {
+                    messageTip.innerHTML = '💡 When you send a message, assigned admins (if online with FCM tokens) will receive push notifications.';
+                    messageTip.style.display = 'block';
+                }
+
+                // Initialize session
+                if (connectionType === 'admin') {
+                    initializeAdminSession();
+                } else {
+                    initializeUserSession();
+                }
+            });
+
+            socket.on('disconnect', () => {
+                isConnected = false;
+                updateConnectionStatus('disconnected');
+                addLog('Disconnected from server', 'warning');
+
+                // Reset UI
+                document.getElementById('connectBtn').disabled = false;
+                document.getElementById('disconnectBtn').disabled = true;
+                document.getElementById('token').disabled = false;
+                document.getElementById('connectionType').disabled = false;
+                document.getElementById('sessionId').disabled = false;
+                document.getElementById('messageSection').style.display = 'none';
+            });
+
+            socket.on('connect_error', (error) => {
+                updateConnectionStatus('disconnected');
+                addLog(`Connection error: ${error.message}`, 'error');
+                showStatus(`Failed to connect: ${error.message}`, 'error');
+            });
+
+            // Listen for messages (for user connections)
+            socket.on('message_received', (data) => {
+                addLog(`📩 Message received from ${data.senderName || data.senderType}`, 'info');
+                addLog(`Content: ${data.content}`, 'info');
+
+                // This is where push notification should also trigger
+                // if the user has a valid FCM token in the database
+            });
+
+            socket.on('error', (error) => {
+                addLog(`Socket error: ${JSON.stringify(error)}`, 'error');
+            });
+        }
+
+        function disconnectFromServer() {
+            if (socket) {
+                socket.disconnect();
+                socket = null;
+                currentSessionId = null;
+            }
+        }
+
+        function initializeUserSession() {
+            const sessionId = document.getElementById('sessionId').value.trim();
+
+            addLog('Initializing user session...', 'info');
+
+            socket.emit('initialize_chat', {
+                sessionId: sessionId
+            }, (response) => {
+                console.log('Initialize chat response:', response);
+                if (response && response.sessionId) {
+                    currentSessionId = response.sessionId;
+                    addLog(`User session initialized: ${currentSessionId}`, 'success');
+                    showStatus('User session ready! Messages from admin will trigger push notifications.', 'success');
+                } else {
+                    addLog('Failed to initialize user session', 'error');
+                }
+            });
+        }
+
+        function initializeAdminSession() {
+            const sessionId = document.getElementById('sessionId').value.trim();
+
+            addLog('Initializing admin session...', 'info');
+
+            // Admin needs to emit admin_init first
+            socket.emit('admin_init', {}, (response) => {
+                if (response?.success) {
+                    addLog(`Admin initialized: ${response.adminId}`, 'success');
+
+                    // Store admin ID globally for token updates
+                    window.currentAdminId = response.adminId;
+
+                    // Now join the session
+                    socket.emit('join_session', {
+                        sessionId: sessionId
+                    }, (joinResponse) => {
+                        if (joinResponse?.success) {
+                            currentSessionId = sessionId;
+                            addLog(`Joined session: ${currentSessionId}`, 'success');
+                            showStatus('Admin session ready! You can now send messages.', 'success');
+
+                            // Enable token update button if we have a token
+                            if (window.currentFCMToken) {
+                                document.getElementById('tokenActions').style.display = 'block';
+                            }
+                        } else {
+                            addLog('Failed to join session', 'error');
+                        }
+                    });
+                } else {
+                    addLog('Failed to initialize admin', 'error');
+                }
+            });
+        }
+
+        // Function to update Firebase token for admins
+        function updateTokenInDatabase() {
+            if (!window.currentFCMToken) {
+                showStatus('No FCM token available. Get token first.', 'error');
+                return;
+            }
+
+            if (!window.currentAdminId) {
+                showStatus('Admin not initialized. Connect as admin first.', 'error');
+                return;
+            }
+
+            // Emit an event to update the token
+            if (socket && isConnected) {
+                socket.emit('update_firebase_token', {
+                    token: window.currentFCMToken
+                }, (response) => {
+                    if (response?.success) {
+                        addLog(`✅ Firebase token updated in admin_chat_status table`, 'success');
+                        addLog(`Admin ID: ${window.currentAdminId}`, 'info');
+                        showStatus('Firebase token successfully saved! You can now receive push notifications.', 'success');
+                    } else {
+                        addLog('Failed to update Firebase token', 'error');
+                        showStatus('Failed to update Firebase token in database', 'error');
+                    }
+                });
+            } else {
+                showStatus('Not connected. Please connect first.', 'error');
+            }
+        }
+
+        function sendMessage() {
+            if (!isConnected || !currentSessionId) {
+                showStatus('Not connected or session not initialized', 'error');
+                return;
+            }
+
+            const content = document.getElementById('messageContent').value.trim();
+            if (!content) {
+                showStatus('Please enter a message', 'warning');
+                return;
+            }
+
+            const connectionType = document.getElementById('connectionType').value;
+            addLog(`Sending message as ${connectionType.toUpperCase()}: ${content}`, 'info');
+
+            socket.emit('send_message', {
+                sessionId: currentSessionId,
+                content: content,
+                type: 'text'
+            }, (response) => {
+                if (response && response.messageId) {
+                    addLog(`Message sent successfully! ID: ${response.messageId}`, 'success');
+
+                    // Show appropriate success message based on sender type
+                    if (connectionType === 'admin') {
+                        showStatus('Message sent! If the user has a valid FCM token, they will receive a push notification.', 'success');
+                        addLog('🔔 Push notification should be sent to user (if token exists)', 'info');
+                    } else {
+                        showStatus('Message sent! Online admins with FCM tokens will receive push notifications.', 'success');
+                        addLog('🔔 Push notifications should be sent to assigned admins (if online with tokens)', 'info');
+                    }
+
+                    // Clear the message input
+                    document.getElementById('messageContent').value = '';
+                } else {
+                    addLog('Failed to send message', 'error');
+                    showStatus('Failed to send message', 'error');
+                }
+            });
+        }
+
+        function sendMultipleMessages() {
+            const messages = [
+                'Test message #1 🔔',
+                'Test message #2 📱',
+                'Test message #3 💬',
+                'Test message #4 ✨',
+                'Test message #5 🎉'
+            ];
+
+            let index = 0;
+            const interval = setInterval(() => {
+                if (index >= messages.length) {
+                    clearInterval(interval);
+                    return;
+                }
+
+                document.getElementById('messageContent').value = messages[index];
+                sendMessage();
+                index++;
+            }, 2000); // Send a message every 2 seconds
+        }
+
+        // Debug Functions
+        async function runDiagnostic() {
+            addLog('Running diagnostic...', 'info');
+            showStatus('Running diagnostic check...', 'info');
+
+            try {
+                const report = await window.pushNotificationDebugger.runDiagnostic();
+
+                const diagnosticResult = document.getElementById('diagnosticResult');
+                const healthScore = Math.round(report.healthScore);
+
+                let statusType = 'success';
+                let statusMessage = `✅ Diagnostic Complete - Health Score: ${healthScore}%`;
+
+                if (healthScore < 70) {
+                    statusType = 'error';
+                    statusMessage = `❌ Issues Found - Health Score: ${healthScore}%`;
+                } else if (healthScore < 90) {
+                    statusType = 'warning';
+                    statusMessage = `⚠️ Some Issues - Health Score: ${healthScore}%`;
+                }
+
+                diagnosticResult.className = `status ${statusType}`;
+                diagnosticResult.textContent = statusMessage;
+                diagnosticResult.style.display = 'block';
+
+                // Log issues if any
+                if (report.issues.length > 0) {
+                    report.issues.forEach(issue => {
+                        addLog(`Issue: ${issue.message}`, 'warning');
+                        addLog(`Solution: ${issue.solution}`, 'info');
+                    });
+                }
+
+                showStatus(statusMessage, statusType);
+                addLog(`Diagnostic complete with ${report.issues.length} issue(s)`, healthScore >= 90 ? 'success' : healthScore >= 70 ? 'warning' : 'error');
+
+            } catch (error) {
+                addLog(`Diagnostic failed: ${error.message}`, 'error');
+                showStatus('Diagnostic failed. Check console for details.', 'error');
+            }
+        }
+
+        function exportDebugLogs() {
+            try {
+                window.pushNotificationDebugger.exportLogs();
+                addLog('Debug logs exported successfully', 'success');
+                showStatus('Debug logs exported to file', 'success');
+            } catch (error) {
+                addLog(`Failed to export logs: ${error.message}`, 'error');
+                showStatus('Failed to export logs', 'error');
+            }
+        }
+
+        async function showDiagnosticReport() {
+            try {
+                const report = await window.pushNotificationDebugger.generateDebugReport();
+
+                // Create a formatted report display
+                const reportHtml = `
+                    <div style="font-family: monospace; font-size: 12px; line-height: 1.4;">
+                        <h3>🔔 Push Notification Diagnostic Report</h3>
+                        <p><strong>Generated:</strong> ${report.timestamp}</p>
+                        <p><strong>Health Score:</strong> ${Math.round(report.healthScore)}%</p>
+
+                        <h4>🌐 Browser Info</h4>
+                        <ul>
+                            <li>Service Worker: ${report.browserInfo.serviceWorkerSupported ? '✅' : '❌'}</li>
+                            <li>Notifications: ${report.browserInfo.notificationsSupported ? '✅' : '❌'}</li>
+                            <li>Secure Context: ${report.browserInfo.secureContext ? '✅' : '❌'}</li>
+                        </ul>
+
+                        <h4>🔥 Firebase Status</h4>
+                        <ul>
+                            <li>App Initialized: ${report.firebaseConfig.firebaseApp ? '✅' : '❌'}</li>
+                            <li>Messaging Ready: ${report.firebaseConfig.messagingInitialized ? '✅' : '❌'}</li>
+                            <li>Config Valid: ${report.firebaseConfig.configValid ? '✅' : '❌'}</li>
+                        </ul>
+
+                        <h4>📱 Notifications</h4>
+                        <ul>
+                            <li>Permission: ${report.notificationPermission.status}</li>
+                            <li>Service Worker: ${report.serviceWorker.registered ? '✅ Registered' : '❌ Not Registered'}</li>
+                            <li>FCM Token: ${report.fcmToken.hasToken ? '✅ Available' : '❌ Missing'}</li>
+                        </ul>
+
+                        <h4>🔗 Connectivity</h4>
+                        <ul>
+                            <li>Firebase Test: ${report.firebaseConnectivity.success ? '✅ Passed' : '❌ Failed'}</li>
+                        </ul>
+
+                        ${report.issues.length > 0 ? `
+                        <h4>⚠️ Issues (${report.issues.length})</h4>
+                        <ul>
+                            ${report.issues.map(issue => `<li><strong>${issue.message}</strong><br><em>Solution: ${issue.solution}</em></li>`).join('')}
+                        </ul>
+                        ` : '<h4>✅ No Issues Found</h4>'}
+
+                        <h4>📋 Recent Logs</h4>
+                        <pre style="background: #f5f5f5; padding: 10px; border-radius: 4px; max-height: 200px; overflow-y: auto;">
+                            ${report.recentLogs.map(log => `[${log.timestamp}] ${log.message}`).join('\n')}
+                        </pre>
+                    </div>
+                `;
+
+                // Show in modal or alert
+                const newWindow = window.open('', '_blank', 'width=800,height=600,scrollbars=yes');
+                newWindow.document.write(reportHtml);
+                newWindow.document.close();
+
+                addLog('Diagnostic report displayed in new window', 'success');
+                showStatus('Diagnostic report opened in new window', 'success');
+
+            } catch (error) {
+                addLog(`Failed to show diagnostic report: ${error.message}`, 'error');
+                showStatus('Failed to show diagnostic report', 'error');
+            }
+        }
+
+        // Initialize on page load
+        document.addEventListener('DOMContentLoaded', () => {
+            addLog('Page loaded. Ready to test push notifications!', 'info');
+
+            // Check if VAPID key needs to be configured
+            const needsVapidKey = document.querySelector('script').textContent.includes('BKlg4pb-KTDDMu3fSH9BxQ1IYwdgc6XAKjjqoAm007hSs6Yebc0R0FgIlCUyifnwtYJtXjmsPQdxrY7NiZ61bhI');
+            if (needsVapidKey) {
+                showStatus('⚠️ Please add your VAPID key from Firebase Console > Project Settings > Cloud Messaging > Web Push certificates', 'warning');
+                addLog('VAPID key needed - Get it from Firebase Console > Cloud Messaging tab', 'warning');
+            }
+
+            // Store VAPID key globally for debug utilities
+            window.firebaseVapidKey = 'BKlg4pb-KTDDMu3fSH9BxQ1IYwdgc6XAKjjqoAm007hSs6Yebc0R0FgIlCUyifnwtYJtXjmsPQdxrY7NiZ61bhI';
+        });
+    </script>
+</body>
+
+</html>

@@ -1,0 +1,1 @@
+ALTER TABLE "user_referrals" ADD CONSTRAINT "user_referrals_referral_url_unique" UNIQUE("referral_url");

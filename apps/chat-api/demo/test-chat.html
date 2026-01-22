@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>BlackJet Chat Demo - Public User & Admin</title>
+    <script src="https://cdn.socket.io/4.5.4/socket.io.min.js"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="./test-chat.css">
+</head>
+<body>
+    <div class="main-container">
+        <div class="header">
+            <h1>✈️ BlackJet Console</h1>
+            <p>Real-time Communication Sandbox</p>
+        </div>
+
+        <div class="chat-container">
+            <!-- Public User Chat -->
+            <div class="chat-box">
+                <div class="chat-header">
+                    <h2>👤 Public User</h2>
+                    <div class="connection-status">
+                        <span class="status-dot" id="userStatusDot"></span>
+                        <span id="userStatus">Disconnected</span>
+                    </div>
+                </div>
+
+                <div class="config-section user-connect-section">
+                    <button id="userConnectBtn">Initialize Connection</button>
+                </div>
+
+                <div class="messages" id="userMessages">
+                    <!-- Messages will appear here -->
+                </div>
+
+                <div class="input-area">
+                    <div class="input-wrapper">
+                        <input
+                            type="text"
+                            id="userInput"
+                            placeholder="Type a message..."
+                            disabled
+                        />
+                        <button id="userSendBtn" disabled>Send</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Admin Chat -->
+            <div class="chat-box">
+                <div class="chat-header">
+                    <h2>👨‍💼 Admin Dashboard</h2>
+                    <div class="connection-status">
+                        <span class="status-dot" id="adminStatusDot"></span>
+                        <span id="adminStatus">Disconnected</span>
+                    </div>
+                </div>
+
+                <div class="config-section admin-token-section">
+                    <div class="input-group">
+                        <input
+                            type="password"
+                            id="adminToken"
+                            placeholder="Admin JWT Token"
+                        />
+                    </div>
+                    <button id="adminConnectBtn">Connect to Dashboard</button>
+                </div>
+
+                <div class="config-section admin-session-section">
+                    <div class="input-group">
+                        <input
+                            type="text"
+                            id="adminSessionId"
+                            placeholder="Enter Session ID (Optional)"
+                        />
+                    </div>
+                    <div class="session-info-wrapper">
+                        <span class="session-label">Active Session</span>
+                        <span class="session-badge" id="currentSessionBadge">Waiting...</span>
+                    </div>
+                </div>
+
+                <div class="messages" id="adminMessages">
+                    <!-- Messages will appear here -->
+                </div>
+
+                <div class="input-area">
+                    <div class="input-wrapper">
+                        <input
+                            type="text"
+                            id="adminInput"
+                            placeholder="Reply as Admin..."
+                            disabled
+                        />
+                        <button id="adminSendBtn" disabled>Reply</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="logs-container">
+            <div class="logs-header">
+                <div class="traffic-light" style="background:#ff5f56"></div>
+                <div class="traffic-light" style="background:#ffbd2e"></div>
+                <div class="traffic-light" style="background:#27c93f"></div>
+                <span style="margin-left: 10px">System Logs</span>
+            </div>
+            <div class="logs" id="logs">
+                <div class="log-entry info">
+                    <span class="log-timestamp">[SYSTEM]</span>
+                    <span class="log-content">Ready to initialize connections.</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="./test-chat.js"></script>
+</body>
+</html>

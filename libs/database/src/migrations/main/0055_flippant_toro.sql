@@ -1,0 +1,2 @@
+ALTER TABLE "user_profile_picture" ADD COLUMN "profile_pic_file_id" uuid;--> statement-breakpoint
+ALTER TABLE "user_profile_picture" ADD CONSTRAINT "user_profile_picture_profile_pic_file_id_s3_files_id_fk" FOREIGN KEY ("profile_pic_file_id") REFERENCES "public"."s3_files"("id") ON DELETE no action ON UPDATE no action;

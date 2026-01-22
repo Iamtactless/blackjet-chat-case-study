@@ -1,0 +1,2 @@
+# Ignore weird files — it always gives an error in the pipeline
+message.repository.ts

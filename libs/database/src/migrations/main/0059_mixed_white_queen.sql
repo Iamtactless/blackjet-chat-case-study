@@ -1,0 +1,2 @@
+ALTER TABLE "airports" ADD COLUMN "app_airport_image_file_id" uuid;--> statement-breakpoint
+ALTER TABLE "airports" ADD CONSTRAINT "airports_app_airport_image_file_id_s3_files_id_fk" FOREIGN KEY ("app_airport_image_file_id") REFERENCES "public"."s3_files"("id") ON DELETE no action ON UPDATE no action;

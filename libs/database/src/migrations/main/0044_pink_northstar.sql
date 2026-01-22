@@ -1,0 +1,1 @@
+ALTER TYPE "public"."pricing_type" ADD VALUE 'GIFT_CARD_BULK_SAVINGS';

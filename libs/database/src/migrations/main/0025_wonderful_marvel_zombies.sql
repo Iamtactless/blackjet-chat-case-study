@@ -1,0 +1,1 @@
+ALTER TABLE "admins" DROP COLUMN "firebase_device_token";

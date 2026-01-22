@@ -1,0 +1,1 @@
+ALTER TABLE "financial_transactions" ALTER COLUMN "invoice_url" SET DATA TYPE text;

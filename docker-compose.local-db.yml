@@ -1,0 +1,54 @@
+version: '3.8'
+
+services:
+  postgres-main:
+    image: postgres:16.9
+    container_name: blackjet-postgres-main
+    environment:
+      POSTGRES_USER: test_db_user
+      POSTGRES_PASSWORD: test_db_password
+      POSTGRES_DB: test_db
+    ports:
+      - '54322:5432'
+    volumes:
+      - postgres_main_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ['CMD-SHELL', 'pg_isready -U test_db_user']
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  postgres-payment:
+    image: postgres:16.9
+    container_name: blackjet-postgres-payment
+    environment:
+      POSTGRES_USER: test_pdb_user
+      POSTGRES_PASSWORD: test_password
+      POSTGRES_DB: test_pdb
+    ports:
+      - '54323:5432'
+    volumes:
+      - postgres_payment_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ['CMD-SHELL', 'pg_isready -U test_pdb_user']
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  redis:
+    image: redis:7-alpine
+    container_name: blackjet-redis
+    ports:
+      - '6379:6379'
+    volumes:
+      - redis_data:/data
+    healthcheck:
+      test: ['CMD', 'redis-cli', 'ping']
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+volumes:
+  postgres_main_data:
+  postgres_payment_data:
+  redis_data:

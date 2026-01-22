@@ -1,0 +1,34 @@
+{
+  "moduleFileExtensions": ["js", "json", "ts"],
+  "rootDir": "..",
+  "testEnvironment": "node",
+  "testRegex": ".e2e-spec.ts$",
+  "transform": {
+    "^.+\\.(t|j)s$": [
+      "ts-jest",
+      {
+        "tsconfig": "tsconfig.e2e.json"
+      }
+    ]
+  },
+  "moduleNameMapper": {
+    "^~/(.*)$": "<rootDir>/src/$1",
+    "^~/modules/(.*)$": "<rootDir>/src/modules/$1",
+    "^~/shared/(.*)$": "<rootDir>/src/shared/$1",
+    "^~/config/(.*)$": "<rootDir>/src/config/$1",
+    "^~/common/(.*)$": "<rootDir>/src/common/$1"
+  },
+  "setupFilesAfterEnv": ["<rootDir>/test/setup-env.ts"],
+  "collectCoverageFrom": [
+    "src/**/*.(t|j)s",
+    "!src/**/*.spec.ts",
+    "!src/**/*.e2e-spec.ts"
+  ],
+  "coverageDirectory": "../coverage-e2e",
+  "testPathIgnorePatterns": [
+    "/node_modules/",
+    "/dist/",
+    "/.jest-cache/"
+  ],
+  "silent": true
+}

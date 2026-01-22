@@ -1,0 +1,2 @@
+ALTER TYPE "public"."session_event_type" ADD VALUE 'end_chat_initiated' BEFORE 'end_chat_session';--> statement-breakpoint
+ALTER TYPE "public"."session_event_type" ADD VALUE 'end_chat_canceled' BEFORE 'end_chat_session';

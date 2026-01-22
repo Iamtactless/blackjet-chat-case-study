@@ -1,0 +1,1 @@
+ALTER TABLE "admin_login_logs" ALTER COLUMN "session_id" DROP NOT NULL;

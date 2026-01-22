@@ -1,0 +1,3 @@
+ALTER TABLE "guest_invites" ADD COLUMN "booking_id" uuid NOT NULL;--> statement-breakpoint
+ALTER TABLE "guest_invites" ADD CONSTRAINT "guest_invites_booking_id_bookings_id_fk" FOREIGN KEY ("booking_id") REFERENCES "public"."bookings"("id") ON DELETE no action ON UPDATE no action;--> statement-breakpoint
+CREATE INDEX "guest_invites_guest_user_booking_index" ON "guest_invites" USING btree ("guest_user_id","booking_id");

@@ -1,0 +1,2 @@
+ALTER TABLE "plan_cards_cms" ADD COLUMN "membership_id" uuid;--> statement-breakpoint
+ALTER TABLE "plan_cards_cms" ADD CONSTRAINT "plan_cards_cms_membership_id_memberships_id_fk" FOREIGN KEY ("membership_id") REFERENCES "public"."memberships"("id") ON DELETE no action ON UPDATE no action;

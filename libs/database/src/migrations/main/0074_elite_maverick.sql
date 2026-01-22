@@ -1,0 +1,2 @@
+ALTER TYPE "public"."session_event_type" ADD VALUE 'ADDED_NEW_ADMIN' BEFORE 'END_CHAT_INITIATED';--> statement-breakpoint
+ALTER TABLE "session_participants" ADD COLUMN "public_user_device_token" varchar(512);

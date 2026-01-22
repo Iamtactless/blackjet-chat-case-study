@@ -1,0 +1,1 @@
+ALTER TABLE "user_homecard_assignments" ADD COLUMN "params" jsonb;

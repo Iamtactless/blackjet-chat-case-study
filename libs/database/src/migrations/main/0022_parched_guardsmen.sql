@@ -1,0 +1,1 @@
+ALTER TABLE "person_booking_units" ALTER COLUMN "seat_no" DROP NOT NULL;

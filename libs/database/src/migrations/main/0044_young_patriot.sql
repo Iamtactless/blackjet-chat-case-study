@@ -1,0 +1,1 @@
+ALTER TABLE "product_pricing" ADD COLUMN "effective_end_date" timestamp with time zone;

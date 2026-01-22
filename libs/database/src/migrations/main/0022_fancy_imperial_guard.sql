@@ -1,0 +1,1 @@
+ALTER TYPE "public"."item_type" ADD VALUE 'REUSABLE' BEFORE 'OTIF';

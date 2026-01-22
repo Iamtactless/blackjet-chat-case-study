@@ -1,0 +1,64 @@
+{
+  "name": "@blackjet/database",
+  "version": "1.0.0",
+  "description": "Blackjet database library for managing multiple database connections",
+  "main": "dist/index.js",
+  "module": "dist/index.mjs",
+  "types": "dist/index.d.ts",
+  "scripts": {
+    "build": "rimraf dist && tsup",
+    "dev": "rimraf dist && tsup --watch",
+    "lint": "eslint --fix --ext .ts src",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "check-types": "tsc --noEmit",
+    "db:sql": "tsx scripts/sql-runner.ts",
+    "db:sql:list": "tsx scripts/sql-runner.ts --list",
+    "db:seed:admins": "tsx scripts/seed-admins.ts",
+    "db:generate": "pnpm run db:generate:main && pnpm run db:generate:payment",
+    "db:generate:main": "drizzle-kit generate --config=src/config/drizzle.main.ts",
+    "db:generate:payment": "drizzle-kit generate --config=src/config/drizzle.payment.ts",
+    "db:migrate": "pnpm run db:migrate:main && pnpm run db:migrate:payment",
+    "db:migrate:main": "drizzle-kit push --config=src/config/drizzle.main.ts",
+    "db:migrate:payment": "drizzle-kit push --config=src/config/drizzle.payment.ts",
+    "db:drop:main": "drizzle-kit drop --config=src/config/drizzle.main.ts",
+    "db:drop:payment": "drizzle-kit drop --config=src/config/drizzle.payment.ts",
+    "db:studio:main": "drizzle-kit studio --config=src/config/drizzle.main.ts",
+    "db:studio:payment": "drizzle-kit studio --config=src/config/drizzle.payment.ts",
+    "convert:payload-schema": "tsx scripts/payload-cms-schema-converter.ts"
+  },
+  "keywords": [
+    "database",
+    "drizzle",
+    "orm",
+    "postgres"
+  ],
+  "author": "Blackjet",
+  "license": "UNLICENSED",
+  "dependencies": {
+    "@blackjet/logger": "workspace:*",
+    "@blackjet/uuid": "workspace:*",
+    "argon2": "^0.43.0",
+    "commander": "^13.1.0",
+    "dotenv": "^16.5.0",
+    "drizzle-orm": "^0.44.2",
+    "drizzle-zod": "^0.7.1",
+    "pg": "^8.16.0",
+    "zod": "^3.24.4"
+  },
+  "devDependencies": {
+    "@types/node": "^22.15.17",
+    "@types/pg": "^8.15.1",
+    "drizzle-kit": "^0.31.1",
+    "rimraf": "^6.0.1",
+    "tsc-alias": "^1.8.11",
+    "tsconfig-paths": "^4.2.0",
+    "tsup": "^8.4.0",
+    "tsx": "^4.19.4",
+    "typescript": "^5.8.3"
+  },
+  "peerDependencies": {
+    "drizzle-orm": "^0.43.1",
+    "pg": "^8.16.0"
+  }
+}

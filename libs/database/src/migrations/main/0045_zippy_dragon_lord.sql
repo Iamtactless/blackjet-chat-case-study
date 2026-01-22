@@ -1,0 +1,1 @@
+ALTER TABLE "product_pricing" DROP COLUMN "effective_end_date";

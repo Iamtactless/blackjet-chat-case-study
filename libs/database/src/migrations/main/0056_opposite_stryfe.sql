@@ -1,0 +1,2 @@
+ALTER TABLE "user_special_needs" ADD COLUMN "infant_age_proof_file_id" uuid;--> statement-breakpoint
+ALTER TABLE "user_special_needs" ADD CONSTRAINT "user_special_needs_infant_age_proof_file_id_s3_files_id_fk" FOREIGN KEY ("infant_age_proof_file_id") REFERENCES "public"."s3_files"("id") ON DELETE no action ON UPDATE no action;

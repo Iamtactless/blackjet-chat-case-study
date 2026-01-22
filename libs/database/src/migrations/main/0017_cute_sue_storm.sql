@@ -1,0 +1,1 @@
+ALTER TABLE "penalty_transactions" ADD COLUMN "reset_voucher_quantity_required" integer;

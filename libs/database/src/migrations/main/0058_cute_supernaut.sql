@@ -1,0 +1,2 @@
+ALTER TABLE "user_pets" ADD COLUMN "picture_id" uuid;--> statement-breakpoint
+ALTER TABLE "user_pets" ADD CONSTRAINT "user_pets_picture_id_s3_files_id_fk" FOREIGN KEY ("picture_id") REFERENCES "public"."s3_files"("id") ON DELETE no action ON UPDATE no action;

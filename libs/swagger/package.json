@@ -1,0 +1,48 @@
+{
+  "name": "@blackjet/swagger",
+  "version": "1.0.0",
+  "description": "Blackjet Swagger library for NestJS applications",
+  "main": "dist/index.js",
+  "module": "dist/index.mjs",
+  "types": "dist/index.d.ts",
+  "scripts": {
+    "build": "rimraf dist && tsup",
+    "dev": "rimraf dist && tsup --watch",
+    "lint": "eslint \"src/**/*.ts\" --fix",
+    "format": "prettier --write \"src/**/*.ts\"",
+    "format:check": "prettier --check \"src/**/*.ts\"",
+    "check-types": "tsc --noEmit"
+  },
+  "keywords": [
+    "swagger",
+    "nestjs",
+    "api",
+    "documentation",
+    "openapi"
+  ],
+  "author": "Blackjet",
+  "license": "UNLICENSED",
+  "dependencies": {
+    "@blackjet/database": "workspace:*",
+    "@jozefazz/nestjs-redoc": "^1.0.7",
+    "@nestjs/common": "^11.0.0",
+    "@nestjs/core": "^11.0.0",
+    "@nestjs/swagger": "^11.2.0",
+    "nestjs-zod": "^4.3.1",
+    "reflect-metadata": "^0.2.2",
+    "zod": "^3.22.4"
+  },
+  "devDependencies": {
+    "@types/node": "^22.15.17",
+    "rimraf": "^6.0.1",
+    "ts-node": "^10.9.2",
+    "tsc-alias": "^1.8.11",
+    "tsup": "^8.0.2",
+    "typescript": "^5.3.3"
+  },
+  "peerDependencies": {
+    "@nestjs/common": "^11.0.0",
+    "@nestjs/core": "^11.0.0",
+    "@nestjs/swagger": "^11.0.0"
+  }
+}

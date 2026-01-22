@@ -1,0 +1,1 @@
+ALTER TABLE "financial_transactions" ADD COLUMN "settled" boolean DEFAULT false NOT NULL;
