@@ -341,7 +341,7 @@ async handleCancelTransfer(
 
 1. Create a new github repository and share it with @Iamtactless
 2. Implement the feature
-3. Include a brief `IMPLEMENTATION.md` explaining:
+3. Include a video walkthrough and a brief `IMPLEMENTATION.md` explaining:
    - Instructions to run it locally and how to test the feature
    - Your approach
    - Edge cases you handled
